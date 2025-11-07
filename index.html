@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulação de Impacto Astronômico</title>
+    
+    <!-- Script do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Manrope (NOVA FONTE) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Define a fonte padrão e o fundo */
+        body {
+            font-family: 'Manrope', sans-serif; /* FONTE ATUALIZADA */
+            /* Fundo PRETO, como solicitado */
+            background-color: #111;
+            color: #e0e0e0; /* Texto padrão claro */
+            overflow: hidden; /* Impede barras de rolagem */
+        }
+
+        /* O "holofote" branco que segue o mouse */
+        #mouse-blur {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 60%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none; /* Permite clicar através dele */
+            z-index: 999;
+            transition: width 0.2s linear, height 0.2s linear;
+        }
+
+        /* Contêiner para as estrelas de fundo (RE-ADICIONADO) */
+        #stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1; /* Fica atrás do painel */
+        }
+
+        /* Estrela individual (RE-ADICIONADO) */
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite;
+        }
+
+        /* Animação de piscar das estrelas (RE-ADICIONADO) */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Contêiner para centralizar o painel */
+        .scene {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            position: relative;
+            z-index: 10; /* Fica na frente das estrelas */
+        }
+
+        /* O painel de "vidro" (Glass Morphism) - ESTILO ESCURO */
+        .glass-panel {
+            /* Fundo escuro e semitransparente (estilo "dark glass") */
+            background: linear-gradient(135deg, rgba(25, 25, 25, 0.4), rgba(20, 20, 20, 0.6));
+            
+            /* O efeito de desfoque do fundo (VAI DESFOCAR AS ESTRELAS) */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            
+            /* Borda com detalhe de vidro (luz de cima-esquerda) */
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            
+            /* Sombra escura */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            
+            /* Layout e aparência */
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 90vw;
+            max-width: 700px; /* Largura máxima */
+            
+            /* Animação para "surgir aos poucos" */
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInPanel 1s ease-out 0.5s forwards;
+            
+            /* Alinha os textos à esquerda */
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem; /* Espaço entre os textos */
+        }
+
+        /* Animação de surgimento do painel */
+        @keyframes fadeInPanel {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="w-screen h-screen">
+
+    <!-- O blur que segue o mouse -->
+    <div id="mouse-blur"></div>
+
+    <!-- Contêiner para as estrelas piscando (RE-ADICIONADO) -->
+    <div id="stars-container"></div>
+
+    <!-- Cena principal para centralizar o painel -->
+    <div class="scene">
+
+        <!-- Painel de Vidro (Glass Morphism) -->
+        <div class="glass-panel">
+            
+            <!-- Texto 1 (Cor do texto: CLARA) -->
+            <h1 class="text-2xl md:text-3xl font-bold text-white">
+                Simulando o Impacto do Lançamento de Satélites em Observações Astronômicas
+            </h1>
+            
+            <!-- Texto 2 (Cor do texto: CLARA) -->
+            <p class="text-lg text-gray-300">
+                Acesse o trabalho abaixo
+            </p>
+
+            <!-- Texto 3 (Links) (Cor do texto: CINZA) -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="#" class="text-gray-400 hover:text-gray-200 hover:underline transition-colors duration-200">
+                    Link para o Artigo completo !
+                </a>
+                <a href="#" class="text-gray-400 hover:text-gray-200 hover:underline transition-colors duration-200">
+                    Link para o Github !
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mouseBlur = document.getElementById('mouse-blur');
+            const starsContainer = document.getElementById('stars-container');
+            const numStars = 300; // NÚMERO DE ESTRELAS AUMENTADO
+
+            // 1. Efeito de blur do mouse
+            document.addEventListener('mousemove', (e) => {
+                mouseBlur.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+            });
+
+            // 2. Criação de estrelas (RE-ADICIONADO)
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Posição aleatória
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                
+                // Duração e atraso aleatórios para piscar
+                const duration = Math.random() * 3 + 2; // Duração entre 2s e 5s
+                const delay = Math.random() * 3; // Atraso até 3s
+                
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        });
+    </script>
+
+</body>
+</html>
